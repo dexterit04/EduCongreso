@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ayuda y Asesorías — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .banner-asesorias { background: linear-gradient(rgba(107, 29, 50, 0.85), rgba(74, 19, 34, 0.9)), url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1920&auto=format&fit=crop') center/cover; padding: 6rem 2rem; text-align: center; color: var(--blanco); }
+    .banner-asesorias h1 { font-size: 3rem; margin-bottom: 1rem; }
+    .banner-asesorias p { font-size: 1.2rem; max-width: 800px; margin: 0 auto; }
+    .pasos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; margin-top: 3rem; }
+    .paso { text-align: center; }
+    .paso .numero { font-size: 3.5rem; font-weight: 900; color: var(--dorado); line-height: 1; margin-bottom: 1rem; }
+    .paso h3 { color: var(--guinda); font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .galeria-ejemplos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .ejemplo-card { position: relative; border-radius: 12px; overflow: hidden; height: 250px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); cursor: pointer; }
+    .ejemplo-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .ejemplo-card:hover img { transform: scale(1.1); }
+    .ejemplo-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(74, 19, 34, 0.95)); padding: 2rem 1.5rem 1.5rem; color: var(--blanco); }
+    .ejemplo-overlay h4 { font-size: 1.2rem; margin-bottom: 0.3rem; color: var(--dorado); }
+    .form-asesoria { background: var(--blanco); padding: 3rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 700px; margin: 0 auto; border-top: 5px solid var(--dorado); }
+    .form-asesoria .grupo { margin-bottom: 1.2rem; }
+    .form-asesoria label { display: block; color: var(--guinda); font-weight: 600; margin-bottom: 0.5rem; }
+    .form-asesoria input, .form-asesoria textarea, .form-asesoria select { width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 1rem; }
+    .form-asesoria input:focus, .form-asesoria textarea:focus { border-color: var(--dorado); outline: none; }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/img/logo.png" alt="Logo Educa+" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="logo-texto" style="display:none;">Congreso <span>Educa+</span></span>
+  </div>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="programa.html">Programa</a>
+    <a href="asesorias.html" style="color: var(--dorado);">Ayuda / Asesorías</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="login.html" class="btn-login" id="btnSesion">Iniciar Sesión</a>
+  </nav>
+</header>
+
+<section class="banner-asesorias">
+  <h1>Potencia tu Congreso al Máximo</h1>
+  <p>Te ayudamos a planificar, organizar y ejecutar un evento académico inolvidable.</p>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>¿Cómo te ayudamos?</h2>
+    <div class="pasos-grid">
+      <div class="paso"><div class="numero">01</div><h3>Planificación</h3><p>Definimos objetivos, público meta y modalidades ideales.</p></div>
+      <div class="paso"><div class="numero">02</div><h3>Logística</h3><p>Asesoría en sedes, plataformas digitales y difusión.</p></div>
+      <div class="paso"><div class="numero">03</div><h3>Ejecución</h3><p>Garantizamos que conferencias y talleres fluyan perfectamente.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-bg">
+  <div class="container">
+    <h2>Ejemplos de Congresos Exitosos</h2>
+    <div class="galeria-ejemplos">
+      <div class="ejemplo-card">
+        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=800&auto=format&fit=crop" alt="Congreso">
+        <div class="ejemplo-overlay"><h4>Congreso de Innovación Tech</h4><p>Más de 500 asistentes explorando la educación digital.</p></div>
+      </div>
+      <div class="ejemplo-card">
+        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=800&auto=format&fit=crop" alt="Pedagogía">
+        <div class="ejemplo-overlay"><h4>Encuentro de Pedagogía Activa</h4><p>Talleres prácticos que revolucionaron las aulas.</p></div>
+      </div>
+      <div class="ejemplo-card">
+        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=800&auto=format&fit=crop" alt="Investigación">
+        <div class="ejemplo-overlay"><h4>Simposio de Investigación</h4><p>Espacio para compartir descubrimientos de vanguardia.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Solicita una Asesoría</h2>
+    <div class="form-asesoria">
+      <form onsubmit="event.preventDefault(); alert('¡Solicitud enviada! Nos pondremos en contacto pronto.'); this.reset();">
+        <div class="grupo"><label>Nombre completo</label><input type="text" required></div>
+        <div class="grupo"><label>Correo electrónico</label><input type="email" required></div>
+        <div class="grupo">
+          <label>Etapa de tu congreso</label>
+          <select required>
+            <option value="">Selecciona...</option>
+            <option>Solo tengo la idea</option>
+            <option>Busco logística</option>
+            <option>Necesito difusión</option>
+          </select>
+        </div>
+        <div class="grupo"><label>Mensaje</label><textarea rows="4" required></textarea></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Enviar Solicitud</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer><p>© Congreso Educa+ — Todos los derechos reservados</p></footer>
+<script src="js/db.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>

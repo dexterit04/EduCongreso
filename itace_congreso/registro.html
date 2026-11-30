@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .auth-container { position: relative; z-index: 99; }
+    .auth-box { position: relative; z-index: 100; pointer-events: auto; }
+    .auth-box input, .auth-box select { pointer-events: auto !important; cursor: text; }
+    .auth-box button { pointer-events: auto !important; cursor: pointer; z-index: 101; }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+<section class="auth-container">
+  <div class="auth-box">
+    <h2>Registro al Congreso Educa+</h2>
+    <form id="regForm">
+      <label>Nombre completo</label>
+      <input type="text" id="rNombre" required placeholder="Tu nombre">
+
+      <label>Correo electrónico</label>
+      <input type="email" id="rEmail" required placeholder="tu@correo.com">
+
+      <label>Institución</label>
+      <input type="text" id="rInst" placeholder="Tu institución">
+
+      <label>CURP (Opcional)</label>
+      <input type="text" id="rCurp" placeholder="Tu CURP" maxlength="18">
+
+      <label>Contraseña</label>
+      <input type="password" id="rPass" required minlength="6" placeholder="******">
+
+      <p class="nota-registro">El registro público crea una cuenta de participante. Los roles de coordinación, ponente y administración son asignados por el administrador.</p>
+
+      <button type="submit" class="btn-primary" style="margin-top: 1.5rem;">Registrarme</button>
+    </form>
+    <p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+  </div>
+</section>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

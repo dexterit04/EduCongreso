@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Visitante — ITACE Congreso</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>ITACE Congreso</h2>
+    <p class="rol">Visitante</p>
+    <nav>
+      <a href="#" class="activa" data-sec="inicio">Inicio</a>
+      <a href="programa.html">Ver Programa</a>
+      <a href="asesorias.html">Ayuda / Asesorías</a>
+      <a href="contacto.html">Contacto</a>
+      <a href="#" class="cerrar" onclick="cerrarSesion()">Cerrar Sesión</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div id="seccion-inicio" class="seccion">
+      <h1>Hola, <span id="nombreUsuario"></span></h1>
+      <p class="subtitulo">Rol: Visitante</p>
+      
+      <div style="background:var(--champagne); padding:2rem; border-radius:8px; border-left:5px solid var(--dorado); margin-top:2rem;">
+        <h2 style="color:var(--guinda); margin-bottom:1rem;">Bienvenido al ITACE Congreso</h2>
+        <p style="margin-bottom:1.5rem;">Como visitante, puedes explorar el programa de actividades y conocer más sobre el evento. Si deseas inscribirte a talleres o descargar constancias, te invitamos a registrarte como participante.</p>
+        <a href="registro.html" class="btn-primary" style="text-decoration:none; display:inline-block; padding:.8rem 1.5rem;">Convertirme en Participante</a>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="js/db.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const usuario = await protegerRol(['visitante']);
+    if (!usuario) return;
+  });
+  if (usuario) {
+    document.getElementById('nombreUsuario').textContent = usuario.nombre;
+  }
+</script>
+</body>
+</html>

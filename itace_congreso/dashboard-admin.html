@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .tabs { display: flex; gap: 10px; margin-bottom: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 10px; flex-wrap: wrap; pointer-events: auto; }
+    .tab-btn { padding: 12px 20px; border: none; background: #f0f0f0; color: var(--guinda); font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 0.95rem; transition: 0.3s; pointer-events: auto; }
+    .tab-btn:hover { background: var(--champagne); }
+    .tab-btn.activo { background: var(--guinda); color: white; }
+    .seccion { pointer-events: auto; }
+    .card { background: white; border-left: 6px solid var(--dorado); padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th { background: var(--guinda); color: white; text-align: left; padding: 1rem; }
+    td { padding: 1rem; border-bottom: 1px solid #eee; }
+    tr:hover td { background: #fdfaf3; }
+    .badge { background: var(--guinda); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase;}
+    .badge-ponente { background: #2980b9; }
+    .badge-coordinador { background: #8e44ad; }
+    .badge-participante { background: #27ae60; }
+    .filtro-box { display: flex; gap: 1rem; margin-bottom: 1rem; background: #f9f9f9; padding: 1rem; border-radius: 8px; flex-wrap: wrap; }
+    input, select, textarea { padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+    .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 768px) { .grid-form { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body style="background: #f9f9f9; padding: 2rem;">
+
+  <!-- Barra Superior -->
+  <div class="topbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 10px; border-top: 5px solid var(--dorado); box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div>
+      <h1 style="color: var(--guinda); margin: 0;">Hola, <span id="nombreAdmin">...</span> <span class="badge">ADMIN</span></h1>
+      <p style="margin: 0; color: #666;">Control total del Congreso Educa+</p>
+    </div>
+    <div>
+      <a href="index.html" style="margin-right: 15px; color: var(--guinda); font-weight: bold; text-decoration: none;">Ir al sitio</a>
+      <button onclick="cerrarSesion()" style="padding: 10px 20px; background: #c0392b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn activo" onclick="mostrarSeccion('dashboard', this)">Estadísticas</button>
+    <button class="tab-btn" onclick="mostrarSeccion('eventos', this)">Eventos y Programa</button>
+    <button class="tab-btn" onclick="mostrarSeccion('usuarios', this)">Usuarios y Roles</button>
+    <button class="tab-btn" onclick="mostrarSeccion('ponencias', this)">Revisar Ponencias</button>
+    <button class="tab-btn" onclick="mostrarSeccion('config', this)">Configuración</button>
+    <button class="tab-btn" onclick="mostrarSeccion('historial', this)">Historial</button>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    
+    <!-- 1. DASHBOARD / ESTADÍSTICAS -->
+    <div id="seccion-dashboard" class="seccion">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Resumen General y Reportes</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+        <div class="card" style="border-left-color: #2980b9;">
+          <h3 id="statUsuarios" style="font-size: 2.5rem; margin: 0; color: var(--guinda);">0</h3>
+          <p style="margin: 0; color: #555;">Usuarios Totales</p>
+        </div>
+        <div class="card" style="border-left-color: #8e44ad;">
+          <h3 id="statEventos" style="font-size: 2.5rem; margin: 0; color: var(--guinda);">0</h3>
+          <p style="margin: 0; color: #555;">Eventos Creados</p>
+        </div>
+        <div class="card" style="border-left-color: #e67e22;">
+          <h3 id="statInscripciones" style="font-size: 2.5rem; margin: 0; color: var(--guinda);">0</h3>
+          <p style="margin: 0; color: #555;">Inscripciones a Eventos</p>
+        </div>
+        <div class="card" style="border-left-color: #27ae60;">
+          <h3 id="statPonencias" style="font-size: 2.5rem; margin: 0; color: var(--guinda);">0</h3>
+          <p style="margin: 0; color: #555;">Ponencias Enviadas</p>
+        </div>
+      </div>
+      <h3 style="color: var(--guinda); margin-top: 2rem;">Descargar reportes (se abren en Excel)</h3>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+        <button onclick="exportar('usuarios')" style="background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Usuarios</button>
+        <button onclick="exportar('eventos')" style="background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Eventos (con historial)</button>
+        <button onclick="exportar('inscripciones')" style="background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Inscripciones y asistencia</button>
+        <button onclick="exportar('ponencias')" style="background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Ponencias</button>
+      </div>
+    </div>
+
+    <!-- 2. EVENTOS Y PROGRAMA -->
+    <div id="seccion-eventos" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Crear / Editar Evento</h2>
+      <form id="formEvento" class="grid-form" style="background: #fdfaf3; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+        <input type="text" id="eTitulo" placeholder="Título del evento" required>
+        <select id="eModalidad" required>
+          <option value="">Modalidad...</option>
+          <option>Conferencia Magistral</option><option>Ponencia</option><option>Taller</option>
+          <option>Panel de Expertos</option><option>Mesa de Diálogo</option><option>Simposio</option>
+          <option>Conversatorio</option><option>Presentación de Proyectos</option><option>Foro Académico</option>
+          <option>Conferencia de Inauguración</option><option>Conferencia de Clausura</option>
+        </select>
+        <input type="text" id="ePonente" list="listaPonentes" placeholder="Ponente (elige uno registrado o escribe el nombre)" required>
+        <datalist id="listaPonentes"></datalist>
+        <input type="date" id="eFecha" required>
+        <input type="time" id="eHora" required>
+        <input type="text" id="eLugar" placeholder="Lugar / Sala" required>
+        <input type="url" id="eLink" placeholder="Link de Zoom o Meet (opcional si es presencial)">
+        <input type="number" id="eCupo" placeholder="Cupo máximo de participantes" min="1" required>
+        <select id="eEstado" required>
+          <option value="activo">Estatus: Activo (inscripciones abiertas)</option>
+          <option value="pausado">Estatus: Pausado (sin inscripciones)</option>
+          <option value="cancelado">Estatus: Cancelado</option>
+        </select>
+        <button type="submit" id="btnGuardarEvento" style="grid-column: span 2; background: var(--dorado); color: var(--guinda-oscuro); font-weight: bold; border: none; border-radius: 6px; cursor: pointer; padding: 1rem;">Guardar Evento</button>
+        <button type="button" id="btnCancelarEdicion" onclick="cancelarEdicion()" style="display: none; grid-column: span 2; background: #ccc; border: none; border-radius: 6px; cursor: pointer; padding: 1rem;">Cancelar Edición</button>
+      </form>
+
+      <h3 style="color: var(--guinda);">Programa General</h3>
+      <div class="filtro-box">
+        <input type="text" id="buscarEvento" oninput="actualizarDatos()" placeholder="Buscar por título, ponente o lugar..." style="flex: 2;">
+        <select id="filtroEstadoEvento" onchange="actualizarDatos()" style="flex: 1;">
+          <option value="">Todos los estatus</option>
+          <option value="activo">Activos</option>
+          <option value="lleno">Llenos</option>
+          <option value="pausado">Pausados</option>
+          <option value="cancelado">Cancelados</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Título</th><th>Ponente</th><th>Fecha/Hora</th><th>Estatus</th><th>Ocupación</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaEventos"></tbody>
+      </table>
+
+      <h3 style="color: var(--guinda); margin-top: 2.5rem;">Historial de eventos (ya realizados)</h3>
+      <p style="color:#666; font-size:.9rem;">Los eventos que ya pasaron salen del programa y se guardan aquí, con sus inscritos y asistentes.</p>
+      <div class="filtro-box">
+        <input type="text" id="buscarHistEvento" oninput="filtrarTabla(this, 'tablaEventosHistorial')" placeholder="Buscar en el historial de eventos..." style="flex: 1;">
+      </div>
+      <table>
+        <thead><tr><th>Título</th><th>Ponente</th><th>Fecha</th><th>Estatus final</th><th>Inscritos</th><th>Asistentes</th></tr></thead>
+        <tbody id="tablaEventosHistorial"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. USUARIOS Y ROLES -->
+    <div id="seccion-usuarios" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Gestión de Usuarios y Roles</h2>
+      
+      <div class="card" style="border-left-color: #2980b9;">
+        <h3 style="color: var(--guinda); margin-top: 0;">Dar de alta a un ponente</h3>
+        <p style="color:#555; margin-top:0;">Escribe sus datos. Cuando esa persona se <strong>registre en la página con ese mismo correo</strong>, se le asignará el rol de ponente automáticamente (sin código) y los eventos que ya hayas creado con su nombre se le vincularán solos.</p>
+        <form id="formPonenteInv" class="grid-form">
+          <input type="text" id="iNombre" placeholder="Nombre completo del ponente" required minlength="3" maxlength="120">
+          <input type="email" id="iEmail" placeholder="Correo del ponente" required maxlength="160">
+          <input type="text" id="iInst" placeholder="Institución (opcional)" style="grid-column: span 2;">
+          <button type="submit" style="grid-column: span 2; background: var(--guinda); color: white; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Dar de alta ponente</button>
+        </form>
+        <p style="color:#777; font-size:.85rem; margin-bottom:0;">Los demás usuarios se registran solos. Aquí abajo puedes cambiarles el rol o desactivar cuentas.</p>
+      </div>
+
+      <h3 style="color: var(--guinda);">Ponentes dados de alta</h3>
+      <div class="filtro-box">
+        <input type="text" oninput="filtrarTabla(this, 'tablaInvitados')" placeholder="Buscar ponente dado de alta..." style="flex: 1;">
+      </div>
+      <table>
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Institución</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaInvitados"></tbody>
+      </table>
+
+      <h3 style="color: var(--guinda); margin-top: 2rem;">Todos los usuarios</h3>
+      <div class="filtro-box">
+        <input type="text" id="buscarUsuario" oninput="actualizarDatos()" placeholder="Buscar por nombre o correo..." style="flex: 2;">
+        <select id="filtroRol" onchange="actualizarDatos()" style="flex: 1;">
+          <option value="">Todos los roles</option>
+          <option value="admin">Administradores</option>
+          <option value="coordinador">Coordinadores</option>
+          <option value="ponente">Ponentes</option>
+          <option value="participante">Participantes</option>
+        </select>
+      </div>
+
+      <table>
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>CURP</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. REVISAR PONENCIAS -->
+    <div id="seccion-ponencias" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Revisión de Trabajos y Ponencias</h2>
+      <div class="filtro-box">
+        <input type="text" id="buscarPonenciaAdmin" oninput="actualizarDatos()" placeholder="Buscar por título o ponente..." style="flex: 2;">
+        <select id="filtroEstadoPonAdmin" onchange="actualizarDatos()" style="flex: 1;">
+          <option value="">Todos los estados</option>
+          <option value="Pendiente">Pendientes</option>
+          <option value="Aceptado">Aceptados</option>
+          <option value="Rechazado">Rechazados</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Ponente</th><th>Título</th><th>Archivo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaPonenciasAdmin"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. CONFIGURACIÓN (Fechas, Áreas, Avisos) -->
+    <div id="seccion-config" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Configuración del Congreso</h2>
+      
+      <div class="grid-form">
+        <!-- Fechas y Convocatorias -->
+        <div class="card" style="border-left-color: #e67e22;">
+          <h3 style="color: var(--guinda); margin-top: 0;">Fechas Importantes</h3>
+          <label style="display: block; margin-top: 1rem; font-weight: bold;">Inicio de Convocatoria:</label>
+          <input type="date" id="cfgFechaInicio" style="width: 100%; margin-top: 5px;">
+          <label style="display: block; margin-top: 1rem; font-weight: bold;">Cierre de Convocatoria:</label>
+          <input type="date" id="cfgFechaCierre" style="width: 100%; margin-top: 5px;">
+          <button onclick="guardarFechas()" style="margin-top: 1rem; background: var(--dorado); color: var(--guinda-oscuro); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">Guardar Fechas</button>
+        </div>
+
+        <!-- Áreas Temáticas -->
+        <div class="card" style="border-left-color: #2980b9;">
+          <h3 style="color: var(--guinda); margin-top: 0;">Áreas Temáticas</h3>
+          <ul id="listaAreas" style="padding-left: 20px; margin-top: 1rem; color: #555; line-height:2;"></ul>
+          <input type="text" id="nuevaArea" placeholder="Nueva área..." style="width: 70%; margin-top: 10px;">
+          <button onclick="agregarArea()" style="width: 25%; background: var(--guinda); color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;">Añadir</button>
+        </div>
+      </div>
+
+      <!-- Noticias y Avisos -->
+      <div class="card" style="margin-top: 1rem;">
+        <h3 style="color: var(--guinda); margin-top: 0;">Publicar Noticias y Avisos</h3>
+        <form id="formAviso" style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <input type="text" id="avisoTitulo" placeholder="Título del aviso" required style="flex: 1;">
+          <input type="text" id="avisoMensaje" placeholder="Mensaje para los usuarios" required style="flex: 2;">
+          <button type="submit" style="background: var(--guinda); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">Publicar</button>
+        </form>
+        <div id="listaAvisos" style="margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <!-- 6. HISTORIAL -->
+    <div id="seccion-historial" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1.5rem;">Historial de Actividades</h2>
+      <div class="filtro-box">
+        <input type="text" oninput="filtrarTabla(this, 'tablaHistorial')" placeholder="Buscar en el historial (usuario, acción, detalle)..." style="flex: 1;">
+      </div>
+      <table>
+        <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
+        <tbody id="tablaHistorial"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/admin-vista.js"></script>
+<script>
+  window.mostrarSeccion = function(id, btn) {
+    document.querySelectorAll('.seccion').forEach(s => s.style.display = 'none');
+    document.getElementById('seccion-' + id).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+  };
+
+  let user = null;
+  let editandoEventoId = null;
+  let C = { eventos: [], inscripciones: [], perfiles: [], ponencias: [], historial: [], anuncios: [], areas: [], config: [], invitados: [] };
+
+  const btnAccion = (color, txt, fn, textColor = 'white') =>
+    `<button onclick="${fn}" style="background:${color}; color:${textColor}; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">${txt}</button>`;
+
+  // ---------- Carga de datos ----------
+  async function recargar() {
+    const [ev, ins, per, pon, his, anu, are, cfg, inv] = await Promise.all([
+      sb.from('eventos').select('*').order('fecha').order('hora'),
+      sb.from('inscripciones').select('id,tipo,evento_id,usuario_id,asistio,modalidad,folio,creado_en'),
+      sb.from('perfiles').select('*').order('creado_en', { ascending: false }),
+      sb.from('ponencias').select('*, perfiles(nombre,email)').order('creado_en', { ascending: false }),
+      sb.from('historial').select('*').order('creado_en', { ascending: false }).limit(300),
+      sb.from('anuncios').select('*').order('creado_en', { ascending: false }),
+      sb.from('areas_tematicas').select('*').order('nombre'),
+      sb.from('config').select('*'),
+      sb.from('ponentes_invitados').select('*').order('creado_en', { ascending: false })
+    ]);
+    C = {
+      eventos: datos(ev, 'cargar eventos') || [], inscripciones: datos(ins, 'cargar inscripciones') || [],
+      perfiles: datos(per, 'cargar usuarios') || [], ponencias: datos(pon, 'cargar ponencias') || [],
+      historial: datos(his, 'cargar el historial') || [], anuncios: datos(anu, 'cargar avisos') || [],
+      areas: datos(are, 'cargar áreas') || [], config: datos(cfg, 'cargar configuración') || [],
+      invitados: datos(inv, 'cargar los ponentes dados de alta') || []
+    };
+    window.actualizarDatos();
+  }
+
+  const inscritosDe = id => C.inscripciones.filter(i => i.tipo === 'evento' && i.evento_id === id).length;
+  const asistentesDe = id => C.inscripciones.filter(i => i.tipo === 'evento' && i.evento_id === id && i.asistio).length;
+
+  // ---------- Pintar todo ----------
+  window.actualizarDatos = function() {
+    const vivos = C.eventos.filter(e => !e.archivado);
+    const hist = C.eventos.filter(e => e.archivado);
+
+    // Estadísticas
+    document.getElementById('statUsuarios').textContent = C.perfiles.length;
+    document.getElementById('statEventos').textContent = vivos.filter(e => e.estado === 'activo').length;
+    document.getElementById('statInscripciones').textContent = C.inscripciones.filter(i => i.tipo === 'evento').length;
+    document.getElementById('statPonencias').textContent = C.ponencias.length;
+
+    // Sugerencias de ponentes
+    const nombresPonentes = [...new Set([
+      ...C.perfiles.filter(p => p.rol === 'ponente' && p.activo).map(p => p.nombre),
+      ...C.invitados.filter(i => !i.registrado).map(i => i.nombre)
+    ])];
+    document.getElementById('listaPonentes').innerHTML = nombresPonentes.map(n => `<option value="${esc(n)}">`).join('');
+
+    // Ponentes dados de alta
+    document.getElementById('tablaInvitados').innerHTML = C.invitados.map(i => `
+      <tr>
+        <td><strong>${esc(i.nombre)}</strong></td>
+        <td>${esc(i.email)}</td>
+        <td>${esc(i.institucion || '-')}</td>
+        <td>${i.registrado ? '<span style="color:#27ae60;font-weight:bold;">Ya se registró</span>' : '<span style="color:#e67e22;font-weight:bold;">Falta que se registre</span>'}</td>
+        <td style="white-space:nowrap;">
+          ${i.registrado ? '—' : btnAccion('var(--dorado)', 'Copiar invitación', `copiarInvitacion(${i.id})`, '#222') + ' ' + btnAccion('#c0392b', 'Quitar', `quitarInvitado(${i.id})`)}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:2rem;">Aún no has dado de alta ponentes.</td></tr>';
+
+    // Eventos (con filtros)
+    const qEv = document.getElementById('buscarEvento').value.toLowerCase();
+    const fEst = document.getElementById('filtroEstadoEvento').value;
+    const evFil = vivos
+      .filter(e => !qEv || `${e.titulo} ${e.ponente_nombre} ${e.lugar}`.toLowerCase().includes(qEv))
+      .filter(e => !fEst || estadoEfectivo(e, inscritosDe(e.id)) === fEst);
+
+    document.getElementById('tablaEventos').innerHTML = evFil.map(e => {
+      const insc = inscritosDe(e.id);
+      const pct = Math.min(100, Math.round(insc / e.cupo * 100));
+      return `
+      <tr>
+        <td><strong>${esc(e.titulo)}</strong><br><small>${esc(e.modalidad)}</small></td>
+        <td>${esc(e.ponente_nombre)}</td>
+        <td>${esc(e.fecha)} ${esc(horaCorta(e.hora))}</td>
+        <td>${badgeEstado(estadoEfectivo(e, insc))}</td>
+        <td style="min-width:140px;">
+          <strong>${insc}</strong> / ${e.cupo} <small>(${Math.max(0, e.cupo - insc)} libres)</small>
+          <div style="background:#eee;border-radius:6px;height:8px;margin-top:5px;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:${pct >= 100 ? '#8e44ad' : 'var(--dorado)'};"></div>
+          </div>
+        </td>
+        <td style="white-space:nowrap;">
+          ${btnAccion('var(--dorado)', 'Editar', `editarEvento(${e.id})`, '#222')}
+          ${e.estado === 'activo' ? btnAccion('#e67e22', 'Pausar', `cambiarEstadoEvento(${e.id}, 'pausado')`) : btnAccion('#27ae60', 'Activar', `cambiarEstadoEvento(${e.id}, 'activo')`)}
+          ${e.estado !== 'cancelado' ? btnAccion('#7f8c8d', 'Cancelar', `cambiarEstadoEvento(${e.id}, 'cancelado')`) : ''}
+          ${btnAccion('#c0392b', 'Eliminar', `eliminarEvento(${e.id})`)}
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center; padding:2rem;">No hay eventos que coincidan.</td></tr>';
+
+    // Historial de eventos
+    document.getElementById('tablaEventosHistorial').innerHTML = hist.slice().reverse().map(e => `
+      <tr>
+        <td><strong>${esc(e.titulo)}</strong></td>
+        <td>${esc(e.ponente_nombre)}</td>
+        <td>${esc(e.fecha)} ${esc(horaCorta(e.hora))}</td>
+        <td>${e.estado === 'cancelado' ? '<span style="color:#c0392b;font-weight:bold;">Cancelado</span>' : '<span style="color:#7f8c8d;font-weight:bold;">Finalizado</span>'}</td>
+        <td>${inscritosDe(e.id)}</td>
+        <td>${asistentesDe(e.id)}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; padding:2rem;">Aún no hay eventos en el historial.</td></tr>';
+
+    // Usuarios
+    const qU = document.getElementById('buscarUsuario').value.toLowerCase();
+    const fRol = document.getElementById('filtroRol').value;
+    document.getElementById('tablaUsuarios').innerHTML = C.perfiles
+      .filter(u => !qU || `${u.nombre} ${u.email} ${u.curp || ''}`.toLowerCase().includes(qU))
+      .filter(u => !fRol || u.rol === fRol)
+      .map(u => {
+        const yo = u.id === user.id;
+        return `
+        <tr>
+          <td>${esc(u.nombre)}${yo ? ' <small>(tú)</small>' : ''}</td>
+          <td>${esc(u.email)}</td>
+          <td>
+            <select onchange="cambiarRol('${u.id}', this.value)" ${yo ? 'disabled' : ''} style="padding:.4rem;">
+              ${['participante', 'ponente', 'coordinador', 'admin'].map(r => `<option value="${r}" ${u.rol === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </td>
+          <td>${esc(u.curp || '-')}</td>
+          <td>${u.activo ? '<span style="color:#27ae60;font-weight:bold;">Activo</span>' : '<span style="color:#c0392b;font-weight:bold;">Desactivado</span>'}</td>
+          <td>${yo ? '—' : (u.activo ? btnAccion('#c0392b', 'Desactivar', `cambiarActivo('${u.id}', false)`) : btnAccion('#27ae60', 'Activar', `cambiarActivo('${u.id}', true)`))}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; padding:2rem;">No hay usuarios.</td></tr>';
+
+    // Ponencias
+    const qP = document.getElementById('buscarPonenciaAdmin').value.toLowerCase();
+    const fP = document.getElementById('filtroEstadoPonAdmin').value;
+    document.getElementById('tablaPonenciasAdmin').innerHTML = C.ponencias
+      .filter(p => !qP || `${p.titulo} ${p.perfiles ? p.perfiles.nombre : ''}`.toLowerCase().includes(qP))
+      .filter(p => !fP || p.estado === fP)
+      .map(p => `
+        <tr>
+          <td>${esc(p.perfiles ? p.perfiles.nombre : 'Desconocido')}</td>
+          <td><strong>${esc(p.titulo)}</strong><br><small>${esc(p.area || 'General')}</small></td>
+          <td>${p.archivo_url ? `<a href="#" onclick="verArchivo('${esc(p.archivo_url)}'); return false;">Ver archivo</a>` : '-'}</td>
+          <td>${esc(p.estado)}</td>
+          <td>
+            ${btnAccion('#27ae60', 'Aceptar', `evaluarPonencia(${p.id}, 'Aceptado')`)}
+            ${btnAccion('#c0392b', 'Rechazar', `evaluarPonencia(${p.id}, 'Rechazado')`)}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:2rem;">No hay ponencias.</td></tr>';
+
+    // Historial general
+    document.getElementById('tablaHistorial').innerHTML = C.historial.map(h => `
+      <tr><td>${new Date(h.creado_en).toLocaleString('es-MX')}</td><td>${esc(h.usuario_nombre)} (${esc(h.rol)})</td><td>${esc(h.accion)}</td><td>${esc(h.detalle)}</td></tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center; padding:2rem;">Sin actividad registrada.</td></tr>';
+
+    // Avisos
+    document.getElementById('listaAvisos').innerHTML = C.anuncios.map(a => `
+      <div style="background:#fdfaf3; padding:10px; margin-bottom:5px; border-left:4px solid var(--dorado); display:flex; justify-content:space-between; gap:1rem;">
+        <span><strong>${esc(a.titulo)}</strong>: ${esc(a.mensaje)}</span>
+        ${btnAccion('#c0392b', 'Borrar', `borrarAviso(${a.id})`)}
+      </div>`).join('');
+
+    // Áreas
+    document.getElementById('listaAreas').innerHTML = C.areas.map(a =>
+      `<li>${esc(a.nombre)} <button onclick="borrarArea(${a.id})" style="border:none;background:none;color:#c0392b;cursor:pointer;font-weight:bold;">✕</button></li>`).join('');
+
+    // Fechas
+    const cfg = k => (C.config.find(c => c.clave === k) || {}).valor || '';
+    const fi = document.getElementById('cfgFechaInicio'), fc = document.getElementById('cfgFechaCierre');
+    if (document.activeElement !== fi) fi.value = cfg('convocatoria_inicio');
+    if (document.activeElement !== fc) fc.value = cfg('convocatoria_cierre');
+  };
+
+  // ---------- Eventos ----------
+  window.cancelarEdicion = function() {
+    document.getElementById('formEvento').reset();
+    document.getElementById('eEstado').value = 'activo';
+    editandoEventoId = null;
+    document.getElementById('btnGuardarEvento').textContent = 'Guardar Evento';
+    document.getElementById('btnCancelarEdicion').style.display = 'none';
+  };
+
+  window.editarEvento = function(id) {
+    const e = C.eventos.find(x => x.id === id);
+    document.getElementById('eTitulo').value = e.titulo;
+    document.getElementById('eModalidad').value = e.modalidad;
+    document.getElementById('ePonente').value = e.ponente_nombre;
+    document.getElementById('eFecha').value = e.fecha;
+    document.getElementById('eHora').value = horaCorta(e.hora);
+    document.getElementById('eLugar').value = e.lugar;
+    document.getElementById('eLink').value = e.link || '';
+    document.getElementById('eCupo').value = e.cupo;
+    document.getElementById('eEstado').value = e.estado;
+    editandoEventoId = id;
+    document.getElementById('btnGuardarEvento').textContent = 'Actualizar Evento';
+    document.getElementById('btnCancelarEdicion').style.display = 'block';
+    mostrarSeccion('eventos', document.querySelector('[onclick*="\'eventos\'"]'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.cambiarEstadoEvento = async function(id, estado) {
+    const ev = C.eventos.find(x => x.id === id);
+    if (estado === 'cancelado' && !confirm(`¿Cancelar "${ev.titulo}"? Los inscritos ya no podrán asistir.`)) return;
+    const { error } = await sb.from('eventos').update({ estado }).eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await registrarHistorial('Estatus de evento', `${ev.titulo} → ${estado}`);
+    await recargar();
+  };
+
+  window.eliminarEvento = async function(id) {
+    const ev = C.eventos.find(x => x.id === id);
+    const insc = inscritosDe(id);
+    const aviso = insc ? `\n\nOJO: tiene ${insc} inscritos y se perderán sus inscripciones. Mejor usa "Cancelar" para conservar el registro.` : '';
+    if (!confirm(`¿Eliminar "${ev.titulo}" definitivamente?${aviso}`)) return;
+    const { error } = await sb.from('eventos').delete().eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await registrarHistorial('Evento eliminado', ev.titulo);
+    await recargar();
+  };
+
+  // ---------- Usuarios ----------
+  window.cambiarRol = async function(id, rol) {
+    const u = C.perfiles.find(x => x.id === id);
+    if (!confirm(`¿Cambiar el rol de ${u.nombre} a ${rol.toUpperCase()}?`)) { actualizarDatos(); return; }
+    const { error } = await sb.from('perfiles').update({ rol }).eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); }
+    else await registrarHistorial('Cambio de rol', `${u.email} → ${rol}`);
+    await recargar();
+  };
+
+  window.cambiarActivo = async function(id, activo) {
+    const u = C.perfiles.find(x => x.id === id);
+    if (!confirm(`¿${activo ? 'Activar' : 'Desactivar'} la cuenta de ${u.nombre}?`)) return;
+    const { error } = await sb.from('perfiles').update({ activo }).eq('id', id);
+    if (error) alert('⚠️ ' + msgError(error));
+    else await registrarHistorial(activo ? 'Cuenta activada' : 'Cuenta desactivada', u.email);
+    await recargar();
+  };
+
+  // ---------- Ponentes dados de alta ----------
+  window.copiarInvitacion = async function(id) {
+    const i = C.invitados.find(x => x.id === id);
+    const enlace = new URL('registro.html', window.location.href).href;
+    const texto = `Hola ${i.nombre}, te damos de alta como ponente del Congreso Educa+. Para activar tu cuenta regístrate aquí: ${enlace}\nUsa este mismo correo: ${i.email}. Elige "Participante" o "Ponente" en el tipo de registro; tu rol de ponente se asigna solo.`;
+    try { await navigator.clipboard.writeText(texto); alert('✅ Invitación copiada. Pégala en WhatsApp o correo.'); }
+    catch { prompt('Copia este mensaje:', texto); }
+  };
+
+  window.quitarInvitado = async function(id) {
+    const i = C.invitados.find(x => x.id === id);
+    if (!confirm(`¿Quitar a ${i.nombre} de los ponentes dados de alta?`)) return;
+    const { error } = await sb.from('ponentes_invitados').delete().eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await registrarHistorial('Ponente quitado', i.email);
+    await recargar();
+  };
+
+  // ---------- Ponencias ----------
+  window.verArchivo = async function(ruta) {
+    const { data, error } = await sb.storage.from('ponencias').createSignedUrl(ruta, 120);
+    if (error) { alert('⚠️ No se pudo abrir el archivo: ' + msgError(error)); return; }
+    window.open(data.signedUrl, '_blank');
+  };
+
+  window.evaluarPonencia = async function(id, estado) {
+    const obs = prompt('Escribe las observaciones para el ponente (opcional):');
+    if (obs === null) return;
+    const { error } = await sb.from('ponencias').update({ estado, observaciones: obs || 'Sin observaciones.' }).eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await registrarHistorial('Ponencia evaluada', `#${id} → ${estado}`);
+    await recargar();
+  };
+
+  // ---------- Configuración ----------
+  window.guardarFechas = async function() {
+    const inicio = document.getElementById('cfgFechaInicio').value || null;
+    const cierre = document.getElementById('cfgFechaCierre').value || null;
+    if (inicio && cierre && cierre < inicio) { alert('⚠️ El cierre no puede ser antes del inicio.'); return; }
+    const { error } = await sb.from('config').upsert([
+      { clave: 'convocatoria_inicio', valor: inicio }, { clave: 'convocatoria_cierre', valor: cierre }
+    ]);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await registrarHistorial('Fechas de convocatoria', `${inicio || '-'} a ${cierre || '-'}`);
+    alert('✅ Fechas guardadas'); await recargar();
+  };
+
+  window.agregarArea = async function() {
+    const nombre = document.getElementById('nuevaArea').value.trim();
+    if (!nombre) return;
+    const { error } = await sb.from('areas_tematicas').insert({ nombre });
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    document.getElementById('nuevaArea').value = '';
+    await recargar();
+  };
+
+  window.borrarArea = async function(id) {
+    if (!confirm('¿Quitar esta área temática?')) return;
+    const { error } = await sb.from('areas_tematicas').delete().eq('id', id);
+    if (error) alert('⚠️ ' + msgError(error));
+    await recargar();
+  };
+
+  window.borrarAviso = async function(id) {
+    if (!confirm('¿Borrar este aviso?')) return;
+    const { error } = await sb.from('anuncios').delete().eq('id', id);
+    if (error) alert('⚠️ ' + msgError(error));
+    await recargar();
+  };
+
+  // ---------- Reportes ----------
+  window.exportar = function(tipo) {
+    const nom = id => (C.perfiles.find(p => p.id === id) || {}).nombre || '';
+    const evt = id => (C.eventos.find(e => e.id === id) || {}).titulo || '';
+    if (tipo === 'usuarios') descargarCSV('usuarios.csv', C.perfiles.map(u => ({ Nombre: u.nombre, Correo: u.email, Institucion: u.institucion, CURP: u.curp, Rol: u.rol, Activo: u.activo ? 'Sí' : 'No' })));
+    if (tipo === 'eventos') descargarCSV('eventos.csv', C.eventos.map(e => ({ Titulo: e.titulo, Modalidad: e.modalidad, Ponente: e.ponente_nombre, Fecha: e.fecha, Hora: horaCorta(e.hora), Lugar: e.lugar, Cupo: e.cupo, Inscritos: inscritosDe(e.id), Asistentes: asistentesDe(e.id), Estatus: estadoEfectivo(e, inscritosDe(e.id)) })));
+    if (tipo === 'inscripciones') descargarCSV('inscripciones.csv', C.inscripciones.map(i => ({ Participante: nom(i.usuario_id), Tipo: i.tipo, Evento: i.tipo === 'evento' ? evt(i.evento_id) : 'Congreso (' + (i.modalidad || '') + ')', Asistio: i.asistio ? 'Sí' : 'No' })));
+    if (tipo === 'ponencias') descargarCSV('ponencias.csv', C.ponencias.map(p => ({ Ponente: p.perfiles ? p.perfiles.nombre : '', Titulo: p.titulo, Area: p.area, Estado: p.estado, Evaluador: p.evaluador, Observaciones: p.observaciones })));
+  };
+
+  // ---------- Arranque ----------
+  document.addEventListener('DOMContentLoaded', async () => {
+    user = await protegerRol(['admin']);
+    if (!user) return;
+    document.getElementById('nombreAdmin').textContent = user.nombre;
+
+    document.getElementById('formEvento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombrePonente = document.getElementById('ePonente').value.trim();
+      const ponente = C.perfiles.find(p => p.rol === 'ponente' && p.nombre.toLowerCase() === nombrePonente.toLowerCase());
+      const datosEv = {
+        titulo: document.getElementById('eTitulo').value.trim(),
+        modalidad: document.getElementById('eModalidad').value,
+        ponente_nombre: nombrePonente,
+        ponente_id: ponente ? ponente.id : null,
+        fecha: document.getElementById('eFecha').value,
+        hora: document.getElementById('eHora').value,
+        lugar: document.getElementById('eLugar').value.trim(),
+        link: document.getElementById('eLink').value.trim() || null,
+        cupo: parseInt(document.getElementById('eCupo').value, 10),
+        estado: document.getElementById('eEstado').value
+      };
+      if (!(datosEv.cupo >= 1)) { alert('⚠️ El cupo debe ser de al menos 1 persona.'); return; }
+      if (fechaHoraEvento(datosEv) < new Date()) { alert('⚠️ La fecha y hora ya pasaron. Elige una fecha futura.'); return; }
+
+      let error;
+      if (editandoEventoId) {
+        ({ error } = await sb.from('eventos').update(datosEv).eq('id', editandoEventoId));
+        if (!error) await registrarHistorial('Evento editado', `${datosEv.titulo} (cupo ${datosEv.cupo}, ${datosEv.estado})`);
+      } else {
+        ({ error } = await sb.from('eventos').insert({ ...datosEv, creado_por: user.id }));
+        if (!error) await registrarHistorial('Evento creado', `${datosEv.titulo} (cupo ${datosEv.cupo})`);
+      }
+      if (error) { alert('⚠️ ' + msgError(error)); return; }
+      cancelarEdicion();
+      await recargar();
+      alert('✅ Evento guardado');
+    });
+
+    document.getElementById('formPonenteInv').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('iNombre').value.trim();
+      const email = document.getElementById('iEmail').value.trim().toLowerCase();
+      const institucion = document.getElementById('iInst').value.trim() || null;
+      const yaExiste = C.perfiles.find(p => p.email.toLowerCase() === email);
+      if (yaExiste) {
+        alert(`⚠️ ${email} ya tiene cuenta (${yaExiste.rol}). Búscala en "Todos los usuarios" y cámbiale el rol a ponente.`);
+        return;
+      }
+      const { error } = await sb.from('ponentes_invitados').insert({ nombre, email, institucion, creado_por: user.id });
+      if (error) {
+        alert(error.code === '23505' ? '⚠️ Ese correo ya está dado de alta como ponente.' : '⚠️ ' + msgError(error));
+        return;
+      }
+      await registrarHistorial('Ponente dado de alta', `${nombre} (${email})`);
+      e.target.reset();
+      await recargar();
+      alert('✅ Ponente dado de alta. Usa "Copiar invitación" para avisarle.');
+    });
+
+    document.getElementById('formAviso').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from('anuncios').insert({
+        titulo: document.getElementById('avisoTitulo').value.trim(),
+        mensaje: document.getElementById('avisoMensaje').value.trim(),
+        creado_por: user.id
+      });
+      if (error) { alert('⚠️ ' + msgError(error)); return; }
+      e.target.reset();
+      await recargar();
+    });
+
+    await recargar();
+  });
+</script>
+</body>
+</html>

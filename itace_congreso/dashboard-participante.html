@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de Participante — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .tabs { display: flex; gap: 10px; margin-bottom: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 10px; flex-wrap: wrap; pointer-events: auto; }
+    .tab-btn { padding: 12px 20px; border: none; background: #f0f0f0; color: var(--guinda); font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: 0.3s; pointer-events: auto; }
+    .tab-btn:hover { background: var(--champagne); }
+    .tab-btn.activo { background: var(--guinda); color: white; }
+    .seccion { pointer-events: auto; }
+    .card { background: white; border-left: 6px solid var(--dorado); padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th { background: var(--guinda); color: white; text-align: left; padding: 1rem; }
+    td { padding: 1rem; border-bottom: 1px solid #eee; }
+    .badge { background: var(--guinda); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    .badge-virtual { background: #2980b9; }
+    .badge-presencial { background: #27ae60; }
+    .modalidad-box { display: flex; gap: 2rem; margin-top: 1rem; }
+    .modalidad-opcion { border: 2px solid #ccc; padding: 1rem; border-radius: 8px; cursor: pointer; flex: 1; text-align: center; transition: 0.3s; }
+    .modalidad-opcion:hover { border-color: var(--dorado); }
+    .modalidad-opcion.seleccionada { border-color: var(--guinda); background: var(--champagne); }
+    .notificacion { background: #fff3cd; color: #856404; padding: 1rem; border-left: 5px solid #ffc107; border-radius: 4px; margin-bottom: 1rem; }
+  </style>
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body style="background: #f9f9f9; padding: 2rem;">
+
+  <!-- Barra Superior -->
+  <div class="topbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 10px; border-top: 5px solid var(--dorado); box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div>
+      <h1 style="color: var(--guinda); margin: 0;">Hola, <span id="nombreParticipante">...</span> <span class="badge">PARTICIPANTE</span></h1>
+      <p style="margin: 0; color: #666;">Bienvenido a tu panel del Congreso Educa+</p>
+    </div>
+    <div>
+      <a href="index.html" style="margin-right: 15px; color: var(--guinda); font-weight: bold; text-decoration: none;">Ir al sitio</a>
+      <button onclick="cerrarSesion()" style="padding: 10px 20px; background: #c0392b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn activo" onclick="mostrarSeccion('inicio', this)">Inicio y Pagos</button>
+    <button class="tab-btn" onclick="mostrarSeccion('perfil', this)">Mi Perfil</button>
+    <button class="tab-btn" onclick="mostrarSeccion('programa', this)">Programa y Ponentes</button>
+    <button class="tab-btn" onclick="mostrarSeccion('constancias', this)">Mis Constancias</button>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    
+    <!-- 1. INICIO Y PAGOS -->
+    <div id="seccion-inicio" class="seccion">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Inscripción al Congreso</h2>
+      
+      <div id="avisoInscripcion"></div>
+      <div id="listaAvisosPart" style="margin-bottom:1.5rem;"></div>
+
+      <!-- Formulario de inscripción al congreso (solo si no está inscrito) -->
+      <div id="formInscripcionCongreso" class="card" style="display: none;">
+        <h3 style="color: var(--guinda); margin-top: 0;">Selecciona tu modalidad de asistencia</h3>
+        <p>Para completar tu registro al congreso, elige cómo asistirás:</p>
+        
+        <div class="modalidad-box">
+          <div class="modalidad-opcion" id="opcPresencial" onclick="seleccionarModalidad('Presencial')">
+            <h4 style="color: var(--guinda);">Presencial</h4>
+            <p style="font-size: 0.9rem; color: #555;">Asistirás al ITACE Altamira.</p>
+          </div>
+          <div class="modalidad-opcion" id="opcVirtual" onclick="seleccionarModalidad('Virtual')">
+            <h4 style="color: var(--guinda);">Virtual</h4>
+            <p style="font-size: 0.9rem; color: #555;">Te conectarás por Zoom/Meet.</p>
+          </div>
+        </div>
+
+        <button onclick="inscribirseAlCongreso()" style="margin-top: 1.5rem; background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem;">Confirmar Inscripción</button>
+      </div>
+
+      <!-- Panel de estado de pago y comprobante -->
+      <div id="panelPago" style="display: none;">
+        <div class="card" style="border-left-color: #27ae60;">
+          <h3 style="color: var(--guinda); margin-top: 0;">¡Estás inscrito al congreso!</h3>
+          <p><strong>Modalidad:</strong> <span id="lblModalidad" class="badge"></span></p>
+          <p><strong>Folio de registro:</strong> <span id="lblFolio"></span></p>
+          
+          <button onclick="descargarComprobante()" style="margin-top: 1rem; background: var(--dorado); color: var(--guinda-oscuro); padding: 10px 20px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Descargar Comprobante</button>
+        </div>
+      </div>
+
+      <!-- Eventos inscritos y links -->
+      <h2 style="color: var(--guinda); margin-top: 3rem; margin-bottom: 1rem;">Mis Eventos Inscritos</h2>
+      <div id="listaEventosInscritos"></div>
+    </div>
+
+    <!-- 2. MI PERFIL -->
+    <div id="seccion-perfil" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Editar Datos Personales</h2>
+      <div class="card">
+        <form id="formPerfil">
+          <label style="display: block; font-weight: bold; margin-top: 1rem;">Nombre completo</label>
+          <input type="text" id="editNombre" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top: 5px;">
+          
+          <label style="display: block; font-weight: bold; margin-top: 1rem;">Correo Electrónico <small style="font-weight:normal;color:#888;">(no se puede cambiar)</small></label>
+          <input type="email" id="editEmail" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top: 5px;">
+          
+          <label style="display: block; font-weight: bold; margin-top: 1rem;">CURP</label>
+          <input type="text" id="editCurp" maxlength="18" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top: 5px;">
+          
+          <button type="submit" style="margin-top: 1.5rem; background: var(--guinda); color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Guardar Cambios</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. PROGRAMA Y PONENTES -->
+    <div id="seccion-programa" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Programa y Ponentes Invitados</h2>
+      <input type="text" id="buscarProgramaPart" oninput="filtrarTabla(this, 'tablaPrograma')" placeholder="Buscar actividad, ponente o lugar..." style="width:100%; padding:.8rem; border:1px solid #ccc; border-radius:6px; margin-bottom:1rem;">
+      <table>
+        <thead><tr><th>Actividad</th><th>Modalidad</th><th>Ponente</th><th>Fecha y Hora</th><th>Lugar / Link</th><th>Disponibilidad</th><th>Acción</th></tr></thead>
+        <tbody id="tablaPrograma"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. MIS CONSTANCIAS -->
+    <div id="seccion-constancias" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Descarga de Constancias</h2>
+      <div id="listaConstancias"></div>
+    </div>
+
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/admin-vista.js"></script>
+<script>
+  window.mostrarSeccion = function(id, btn) {
+    document.querySelectorAll('.seccion').forEach(s => s.style.display = 'none');
+    document.getElementById('seccion-' + id).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+  };
+
+  let user = null, modalidadSeleccionada = '';
+  let MIS = [];        // mis inscripciones (con datos del evento)
+  let PROGRAMA = [];   // eventos públicos con lugares disponibles
+
+  async function recargar() {
+    const [ins, prog] = await Promise.all([
+      sb.from('inscripciones').select('*, eventos(*)').eq('usuario_id', user.id),
+      sb.from('eventos_publicos').select('*').order('fecha').order('hora')
+    ]);
+    MIS = datos(ins, 'cargar tus inscripciones') || [];
+    PROGRAMA = datos(prog, 'cargar el programa') || [];
+    pintar();
+  }
+
+  function pintar() {
+    // 1. Inscripción al congreso
+    const congreso = MIS.find(i => i.tipo === 'congreso');
+    if (congreso) {
+      document.getElementById('formInscripcionCongreso').style.display = 'none';
+      document.getElementById('panelPago').style.display = 'block';
+      document.getElementById('avisoInscripcion').innerHTML = '';
+      document.getElementById('lblModalidad').textContent = congreso.modalidad;
+      document.getElementById('lblModalidad').className = `badge ${congreso.modalidad === 'Virtual' ? 'badge-virtual' : 'badge-presencial'}`;
+      document.getElementById('lblFolio').textContent = congreso.folio;
+    } else {
+      document.getElementById('formInscripcionCongreso').style.display = 'block';
+      document.getElementById('panelPago').style.display = 'none';
+      document.getElementById('avisoInscripcion').innerHTML = `<div class="notificacion"><strong>Aviso:</strong> Aún no estás inscrito al congreso. Selecciona tu modalidad abajo para completar tu registro.</div>`;
+    }
+
+    // 2. Mis eventos
+    const misEventos = MIS.filter(i => i.tipo === 'evento' && i.eventos);
+    document.getElementById('listaEventosInscritos').innerHTML = misEventos.map(i => {
+      const ev = i.eventos;
+      const futuro = !ev.archivado && fechaHoraEvento(ev) > new Date();
+      const cancelado = ev.estado === 'cancelado';
+      return `
+        <div class="card" style="border-left-color: ${cancelado ? '#c0392b' : '#27ae60'};">
+          <h4 style="color: var(--guinda); margin: 0 0 0.5rem 0;">${esc(ev.titulo)} ${cancelado ? badgeEstado('cancelado') : ''}</h4>
+          <p style="margin: 0; font-size: 0.9rem;"><strong>Fecha:</strong> ${esc(ev.fecha)} | <strong>Hora:</strong> ${esc(horaCorta(ev.hora))} | <strong>Lugar:</strong> ${esc(ev.lugar)}</p>
+          ${i.asistio
+            ? `<p style="margin: 0.5rem 0; color: #27ae60; font-weight: bold;">✓ Asistencia Confirmada</p>`
+            : `<p style="margin: 0.5rem 0; color: #e67e22;">Asistencia pendiente de confirmar</p>`}
+          ${ev.link && !cancelado && futuro ? `<a href="${esc(ev.link)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:10px; margin-right:8px; background:var(--dorado); color:var(--guinda-oscuro); padding:8px 15px; border-radius:6px; font-weight:bold; text-decoration:none;">Entrar a la Conferencia</a>` : ''}
+          ${futuro && !i.asistio ? `<button onclick="cancelarInscripcion(${i.id})" style="margin-top:10px; background:#c0392b; color:white; padding:8px 15px; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Cancelar inscripción</button>` : ''}
+        </div>`;
+    }).join('') || '<p>No te has inscrito a ningún evento específico aún. Ve a la pestaña "Programa" para inscribirte.</p>';
+
+    // 3. Programa
+    const inscritosIds = new Set(MIS.filter(i => i.tipo === 'evento').map(i => i.evento_id));
+    document.getElementById('tablaPrograma').innerHTML = PROGRAMA.map(e => `
+      <tr>
+        <td><strong>${esc(e.titulo)}</strong></td>
+        <td>${esc(e.modalidad)}</td>
+        <td>${esc(e.ponente_nombre)}</td>
+        <td>${esc(e.fecha)} - ${esc(horaCorta(e.hora))}</td>
+        <td>${esc(e.lugar)}</td>
+        <td>${badgeEstado(e.estado_efectivo)}<br><small>${e.disponibles} de ${e.cupo} libres</small></td>
+        <td>${inscritosIds.has(e.id)
+          ? '<span style="color:#27ae60; font-weight:bold;">Inscrito</span>'
+          : e.disponibles > 0
+            ? `<button onclick="inscribirseEvento(${e.id})" style="background:var(--guinda); color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Inscribirse</button>`
+            : '<span style="color:#999;">Sin lugares</span>'}</td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No hay eventos disponibles por ahora.</td></tr>';
+    filtrarTabla(document.getElementById('buscarProgramaPart'), 'tablaPrograma');
+
+    // 4. Constancias (solo con asistencia confirmada)
+    const constancias = [];
+    if (congreso && congreso.asistio) constancias.push({ titulo: 'Congreso Educa+', fecha: '' });
+    MIS.filter(i => i.tipo === 'evento' && i.asistio && i.eventos).forEach(i => constancias.push({ titulo: i.eventos.titulo, fecha: i.eventos.fecha }));
+    document.getElementById('listaConstancias').innerHTML = constancias.map((c, n) => `
+      <div class="card" style="border-left-color: #27ae60;">
+        <h4 style="color: var(--guinda); margin: 0 0 0.5rem 0;">Constancia: ${esc(c.titulo)}</h4>
+        <p style="margin: 0; font-size: 0.9rem;">Tu asistencia ha sido confirmada.</p>
+        <button onclick="descargarConstancia(${n})" style="margin-top: 10px; background: var(--dorado); color: var(--guinda-oscuro); padding: 8px 15px; border-radius: 6px; font-weight: bold; border: none; cursor: pointer;">Descargar PDF</button>
+      </div>`).join('') || '<p>Aún no hay constancias. Aparecen cuando el coordinador confirma tu asistencia.</p>';
+    window._constancias = constancias;
+  }
+
+  window.seleccionarModalidad = function(tipo) {
+    modalidadSeleccionada = tipo;
+    document.getElementById('opcPresencial').classList.remove('seleccionada');
+    document.getElementById('opcVirtual').classList.remove('seleccionada');
+    document.getElementById(tipo === 'Presencial' ? 'opcPresencial' : 'opcVirtual').classList.add('seleccionada');
+  };
+
+  window.inscribirseAlCongreso = async function() {
+    if (!modalidadSeleccionada) { alert('⚠️ Selecciona una modalidad (Presencial o Virtual) primero.'); return; }
+    const folio = 'EDUCA-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const { error } = await sb.from('inscripciones').insert({ usuario_id: user.id, tipo: 'congreso', modalidad: modalidadSeleccionada, folio });
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    alert('✅ Inscripción exitosa al Congreso Educa+.');
+    await recargar();
+  };
+
+  window.inscribirseEvento = async function(eventoId) {
+    // El servidor valida cupo, estatus y duplicados; aquí solo mostramos su respuesta
+    const { error } = await sb.from('inscripciones').insert({ usuario_id: user.id, tipo: 'evento', evento_id: eventoId });
+    if (error) { alert('⚠️ ' + msgError(error)); await recargar(); return; }
+    alert('✅ Inscripción realizada.');
+    await recargar();
+  };
+
+  window.cancelarInscripcion = async function(id) {
+    if (!confirm('¿Cancelar tu inscripción a este evento? Liberarás tu lugar.')) return;
+    const { error } = await sb.from('inscripciones').delete().eq('id', id);
+    if (error) { alert('⚠️ ' + msgError(error)); return; }
+    await recargar();
+  };
+
+  window.descargarConstancia = function(n) {
+    const c = window._constancias[n];
+    generarConstancia({ nombre: user.nombre, actividad: c.titulo, fecha: c.fecha, rolTexto: 'asistente' });
+  };
+
+  window.descargarComprobante = function() {
+    const c = MIS.find(i => i.tipo === 'congreso');
+    if (!c || !window.jspdf) { alert('No se pudo generar el comprobante.'); return; }
+    const doc = new window.jspdf.jsPDF();
+    doc.setTextColor(123, 30, 58); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+    doc.text('Comprobante de inscripción', 105, 30, { align: 'center' });
+    doc.setTextColor(40, 40, 40); doc.setFont('helvetica', 'normal'); doc.setFontSize(13);
+    doc.text(`Congreso Educa+`, 20, 55);
+    doc.text(`Nombre: ${user.nombre}`, 20, 68);
+    doc.text(`Modalidad: ${c.modalidad}`, 20, 78);
+    doc.text(`Folio: ${c.folio}`, 20, 88);
+    doc.text(`Fecha de registro: ${new Date(c.creado_en).toLocaleDateString('es-MX')}`, 20, 98);
+    doc.save(`comprobante_${c.folio}.pdf`);
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    user = await protegerRol(['participante', 'admin']);
+    if (!user) return;
+    document.getElementById('nombreParticipante').textContent = user.nombre;
+    document.getElementById('editNombre').value = user.nombre;
+    document.getElementById('editEmail').value = user.email;
+    document.getElementById('editEmail').readOnly = true;
+    document.getElementById('editCurp').value = user.curp || '';
+
+    document.getElementById('editCurp').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+
+    document.getElementById('formPerfil').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('editNombre').value.trim();
+      const curp = document.getElementById('editCurp').value.trim();
+      if (nombre.length < 5) { alert('⚠️ Escribe tu nombre completo.'); return; }
+      if (curp && !CURP_REGEX.test(curp)) { alert('⚠️ La CURP no tiene un formato válido (18 caracteres). Puedes consultarla en ' + URL_CONSULTA_CURP); return; }
+      const { error } = await sb.from('perfiles').update({ nombre, curp: curp || null }).eq('id', user.id);
+      if (error) { alert('⚠️ ' + msgError(error)); return; }
+      user = await getPerfilActual(true);
+      document.getElementById('nombreParticipante').textContent = user.nombre;
+      alert('✅ Datos actualizados correctamente.');
+    });
+
+    cargarAvisos('listaAvisosPart');
+    await recargar();
+  });
+</script>
+</body>
+</html>

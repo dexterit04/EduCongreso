@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Iniciar Sesión — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Librería de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .auth-container { position: relative; z-index: 99; }
+    .auth-box { position: relative; z-index: 100; pointer-events: auto; }
+    .auth-box input { pointer-events: auto !important; cursor: text; }
+    .auth-box button { pointer-events: auto !important; cursor: pointer; z-index: 101; }
+  </style>
+</head>
+<body>
+<section class="auth-container">
+  <div class="auth-box">
+    <h2>Iniciar Sesión</h2>
+    <form id="loginForm">
+      <label>Correo electrónico</label>
+      <input type="email" id="email" required placeholder="tu@correo.com">
+
+      <label>Contraseña</label>
+      <input type="password" id="password" required placeholder="******">
+
+      <button type="submit" class="btn-primary" style="background: var(--dorado); color: var(--guinda-oscuro); border:none; cursor:pointer;">Entrar</button>
+    </form>
+    <p>¿No tienes cuenta? <a href="registro.html">Regístrate</a></p>
+    
+    <!-- Cuentas Demo (Texto original tuyo) -->
+    <p style="font-size:.8rem; color:#999; margin-top:1rem; line-height:1.4;">
+      <strong>Cuentas demo:</strong><br>
+      admin@itace.mx / admin123<br>
+      coord@itace.mx / coord123<br>
+      docente@itace.mx / doc123
+    </p>
+  </div>
+</section>
+
+<!-- Scripts (El orden es importante) -->
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

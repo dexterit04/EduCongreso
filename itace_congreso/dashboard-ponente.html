@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de Ponente — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .tabs { display: flex; gap: 10px; margin-bottom: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 10px; flex-wrap: wrap; pointer-events: auto; }
+    .tab-btn { padding: 12px 20px; border: none; background: #f0f0f0; color: var(--guinda); font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: 0.3s; pointer-events: auto; }
+    .tab-btn:hover { background: var(--champagne); }
+    .tab-btn.activo { background: var(--guinda); color: white; }
+    .seccion { pointer-events: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th { background: var(--guinda); color: white; text-align: left; padding: 1rem; }
+    td { padding: 1rem; border-bottom: 1px solid #eee; }
+    .card { background: white; border-left: 6px solid var(--dorado); padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    .badge { background: var(--guinda); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    .estado-pendiente { background: #f1c40f; color: #000; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85rem;}
+    .estado-aceptado { background: #27ae60; color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85rem;}
+    .estado-rechazado { background: #c0392b; color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85rem;}
+  </style>
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body style="background: #f9f9f9; padding: 2rem;">
+
+  <!-- Barra Superior -->
+  <div class="topbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 10px; border-top: 5px solid var(--dorado); box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div>
+      <h1 style="color: var(--guinda); margin: 0;">Hola, <span id="nombrePonente">...</span> <span class="badge">PONENTE</span></h1>
+      <p style="margin: 0; color: #666;">Panel de gestión de trabajos y conferencias</p>
+    </div>
+    <div>
+      <a href="index.html" style="margin-right: 15px; color: var(--guinda); font-weight: bold; text-decoration: none;">Ir al sitio</a>
+      <button onclick="cerrarSesion()" style="padding: 10px 20px; background: #c0392b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn activo" onclick="mostrarSeccion('perfil', this)">Mi Perfil</button>
+    <button class="tab-btn" onclick="mostrarSeccion('misTrabajos', this)">Mis Ponencias</button>
+    <button class="tab-btn" onclick="mostrarSeccion('horario', this)">Mi Horario</button>
+    <button class="tab-btn" onclick="mostrarSeccion('documentos', this)">Constancias y Cartas</button>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    
+    <!-- 1. PERFIL -->
+    <div id="seccion-perfil" class="seccion">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Mi Perfil Académico</h2>
+      <div id="listaAvisosPon" style="margin-bottom:1.5rem;"></div>
+      <div class="card">
+        <p><strong>Nombre:</strong> <span id="perfilNombre"></span></p>
+        <p><strong>Correo:</strong> <span id="perfilCorreo"></span></p>
+        <p><strong>CURP:</strong> <span id="perfilCurp"></span></p>
+        <p><strong>Institución:</strong> <span id="perfilInstitucion"></span></p>
+        <p style="font-size:0.9rem; color:#777; margin-top:1rem;">Si necesitas actualizar tus datos, contacta al coordinador del congreso.</p>
+      </div>
+    </div>
+
+    <!-- 2. MIS PONENCIAS -->
+    <div id="seccion-misTrabajos" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Registro de Ponencias</h2>
+      
+      <!-- Formulario para subir ponencia -->
+      <form id="formPonencia" style="background: #fdfaf3; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border: 1px solid var(--dorado);">
+        <h3 style="color: var(--guinda); margin-top:0;">Subir Nueva Ponencia</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <input type="text" id="pTitulo" placeholder="Título del trabajo" required style="padding:.8rem; border:1px solid #ccc; border-radius:6px;">
+          <input type="text" id="pModalidad" placeholder="Modalidad (Ej. Ponencia, Taller)" required style="padding:.8rem; border:1px solid #ccc; border-radius:6px;">
+          <select id="pArea" required style="padding:.8rem; border:1px solid #ccc; border-radius:6px; grid-column: span 2;"><option value="">Área temática...</option></select>
+        </div>
+        <textarea id="pResumen" placeholder="Resumen o abstract (máx. 250 palabras)" required style="width:100%; padding:.8rem; border:1px solid #ccc; border-radius:6px; height: 100px; margin-bottom:1rem;"></textarea>
+        <div style="margin-bottom:1rem;">
+          <label style="display:block; font-weight:bold; margin-bottom:0.5rem;">Subir Archivo (PDF o Word):</label>
+          <input type="file" id="pArchivo" accept=".pdf,.doc,.docx" required>
+          <small style="color:#777;">Máximo 10 MB.</small>
+        </div>
+        <button type="submit" style="background: var(--guinda); color: white; padding: 10px 20px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Enviar a Evaluación</button>
+      </form>
+
+      <h3 style="color: var(--guinda);">Mis Trabajos Enviados</h3>
+      <input type="text" oninput="filtrarTabla(this, 'tablaPonencias')" placeholder="Buscar en mis trabajos..." style="width:100%; padding:.8rem; border:1px solid #ccc; border-radius:6px; margin-top:.5rem;">
+      <table>
+        <thead><tr><th>Título</th><th>Modalidad</th><th>Estado</th><th>Observaciones</th></tr></thead>
+        <tbody id="tablaPonencias"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. MI HORARIO -->
+    <div id="seccion-horario" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Mis Fechas y Horarios de Exposición</h2>
+      <table>
+        <thead><tr><th>Evento</th><th>Fecha</th><th>Hora</th><th>Lugar / Sala</th></tr></thead>
+        <tbody id="tablaHorario"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. DOCUMENTOS -->
+    <div id="seccion-documentos" class="seccion" style="display: none;">
+      <h2 style="color: var(--guinda); margin-bottom: 1rem;">Cartas y Constancias</h2>
+      <div class="card">
+        <h3 style="color: var(--guinda); margin-top:0;">Carta de Aceptación</h3>
+        <p>Disponible una vez que tu trabajo haya sido aceptado.</p>
+        <button onclick="descargarCarta()" style="background: var(--dorado); color: var(--guinda-oscuro); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">Descargar Carta (PDF)</button>
+      </div>
+      
+      <div class="card">
+        <h3 style="color: var(--guinda); margin-top:0;">Constancia de Ponente</h3>
+        <p>Disponible cuando hayas presentado tu evento (después de su fecha).</p>
+        <button onclick="descargarConstanciaPonente()" style="background: var(--dorado); color: var(--guinda-oscuro); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">Descargar Constancia</button>
+      </div>
+    </div>
+
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/admin-vista.js"></script>
+<script>
+  window.mostrarSeccion = function(id, btn) {
+    document.querySelectorAll('.seccion').forEach(s => s.style.display = 'none');
+    document.getElementById('seccion-' + id).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+  };
+
+  let user = null, PONENCIAS = [], MISEVENTOS = [];
+
+  async function recargar() {
+    const [pon, ev, ins] = await Promise.all([
+      sb.from('ponencias').select('*').eq('ponente_id', user.id).order('creado_en', { ascending: false }),
+      sb.from('eventos').select('*').eq('ponente_id', user.id).order('fecha').order('hora'),
+      sb.from('inscripciones').select('evento_id').eq('tipo', 'evento')
+    ]);
+    PONENCIAS = datos(pon, 'cargar tus ponencias') || [];
+    MISEVENTOS = datos(ev, 'cargar tu horario') || [];
+    const insc = datos(ins, 'cargar inscritos') || [];
+    MISEVENTOS.forEach(e => e._inscritos = insc.filter(i => i.evento_id === e.id).length);
+    pintar();
+  }
+
+  function pintar() {
+    const clase = { Pendiente: 'estado-pendiente', Aceptado: 'estado-aceptado', Rechazado: 'estado-rechazado' };
+    document.getElementById('tablaPonencias').innerHTML = PONENCIAS.map(p => `
+      <tr>
+        <td><strong>${esc(p.titulo)}</strong><br><small>${esc(p.area || '')}</small></td>
+        <td>${esc(p.modalidad || '-')}</td>
+        <td><span class="${clase[p.estado]}">${esc(p.estado)}</span></td>
+        <td>${esc(p.observaciones || 'Sin observaciones por el momento.')}</td>
+      </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">Aún no has subido ningún trabajo.</td></tr>';
+
+    document.getElementById('tablaHorario').innerHTML = MISEVENTOS.map(e => `
+      <tr>
+        <td><strong>${esc(e.titulo)}</strong><br><small>${badgeEstado(estadoEfectivo(e, e._inscritos))} ${e._inscritos} inscritos de ${e.cupo}</small></td>
+        <td>${esc(e.fecha)}</td>
+        <td>${esc(horaCorta(e.hora))}</td>
+        <td>${esc(e.lugar)}</td>
+      </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">Aún no tienes eventos asignados. El administrador te asignará al crear tu evento.</td></tr>';
+  }
+
+  window.descargarCarta = function() {
+    const aceptada = PONENCIAS.find(p => p.estado === 'Aceptado');
+    if (!aceptada) { alert('⚠️ Aún no tienes ningún trabajo ACEPTADO para generar la carta.'); return; }
+    generarCartaAceptacion({ nombre: user.nombre, titulo: aceptada.titulo });
+  };
+
+  window.descargarConstanciaPonente = function() {
+    const hechos = MISEVENTOS.filter(e => e.archivado || fechaHoraEvento(e) < new Date());
+    if (!hechos.length) { alert('⚠️ La constancia estará disponible después de la fecha de tu evento.'); return; }
+    const e = hechos[hechos.length - 1];
+    generarConstancia({ nombre: user.nombre, actividad: e.titulo, fecha: e.fecha, rolTexto: 'ponente' });
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    user = await protegerRol(['ponente', 'admin']);
+    if (!user) return;
+    document.getElementById('nombrePonente').textContent = user.nombre;
+    document.getElementById('perfilNombre').textContent = user.nombre;
+    document.getElementById('perfilCorreo').textContent = user.email;
+    document.getElementById('perfilCurp').textContent = user.curp || 'No registrada';
+    document.getElementById('perfilInstitucion').textContent = user.institucion || 'No registrada';
+
+    const areas = datos(await sb.from('areas_tematicas').select('nombre').order('nombre'), 'cargar áreas') || [];
+    document.getElementById('pArea').innerHTML = '<option value="">Área temática...</option>' + areas.map(a => `<option>${esc(a.nombre)}</option>`).join('');
+
+    document.getElementById('formPonencia').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      const archivo = document.getElementById('pArchivo').files[0];
+      if (!archivo) { alert('⚠️ Selecciona un archivo.'); return; }
+      if (archivo.size > 10 * 1024 * 1024) { alert('⚠️ El archivo pesa más de 10 MB.'); return; }
+      btn.disabled = true; btn.textContent = 'Enviando...';
+
+      const ruta = `${user.id}/${Date.now()}_${archivo.name.replace(/[^\w.\-]+/g, '_')}`;
+      const subida = await sb.storage.from('ponencias').upload(ruta, archivo);
+      if (subida.error) { alert('⚠️ No se pudo subir el archivo: ' + msgError(subida.error)); btn.disabled = false; btn.textContent = 'Enviar a Evaluación'; return; }
+
+      const { error } = await sb.from('ponencias').insert({
+        ponente_id: user.id,
+        titulo: document.getElementById('pTitulo').value.trim(),
+        modalidad: document.getElementById('pModalidad').value.trim(),
+        area: document.getElementById('pArea').value,
+        resumen: document.getElementById('pResumen').value.trim(),
+        archivo_url: ruta
+      });
+      btn.disabled = false; btn.textContent = 'Enviar a Evaluación';
+      if (error) { alert('⚠️ ' + msgError(error)); return; }
+      await registrarHistorial('Ponencia enviada', document.getElementById('pTitulo').value.trim());
+      e.target.reset();
+      alert('✅ Trabajo enviado. Queda en espera de evaluación.');
+      await recargar();
+    });
+
+    cargarAvisos('listaAvisosPon');
+    await recargar();
+  });
+</script>
+</body>
+</html>

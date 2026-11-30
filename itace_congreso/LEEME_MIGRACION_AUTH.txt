@@ -1,0 +1,58 @@
+CONGRESO EDUCA+ - MIGRACION A SUPABASE AUTH
+
+Se trabajó sobre la versión principal del ZIP proporcionado. La carpeta duplicada
+itace_congreso/itace_congreso (versión anterior) se conserva sin modificaciones;
+usa la carpeta raíz itace_congreso para abrir el proyecto actualizado.
+
+CAMBIOS REALIZADOS
+- js/auth.js ahora registra e inicia sesión mediante Supabase Auth.
+- Los registros públicos se crean siempre con rol participante.
+- El perfil se obtiene desde public.perfiles y se guarda en la caché local solo
+  para mostrar datos; la autorización consulta Supabase Auth y el perfil real.
+- js/db.js conserva los alias `sb` y `supabase` usados por los dashboards.
+- Se agregan utilidades compartidas que los dashboards ya invocaban.
+- Se agrega js/config.js porque los cuatro dashboards lo referenciaban y no
+  existía en el ZIP.
+- Se quitan referencias a js/asesorias-panel.js porque ese archivo no estaba
+  incluido en el ZIP entregado.
+- El formulario público ya no ofrece selección de roles privilegiados.
+
+ANTES DE PROBAR
+1. En Supabase confirma que ya existen public.perfiles y el trigger
+   al_crear_usuario que crea un perfil al insertar en auth.users.
+2. Ejecuta supabase/migracion_auth.sql en SQL Editor. Revisa el bloque de
+   migración de perfiles antiguos antes de ejecutarlo: solo importa registros
+   cuyo correo ya tenga una cuenta en auth.users. Nunca copia la columna pass.
+3. Registra tu cuenta administradora desde registro.html como cuenta normal.
+4. En SQL Editor ejecuta el UPDATE comentado del apartado 4, sustituyendo
+   TU_CORREO_ADMIN por el correo real. Así se asigna el rol admin desde un
+   entorno confiable.
+5. Para asignar coordinador, ponente o visitante, cambia el rol desde SQL
+   Editor del mismo modo, usando el correo correspondiente.
+6. En Authentication > URL Configuration configura Site URL y Redirect URLs
+   para el dominio donde publicarás el sitio y para localhost durante pruebas.
+7. Revisa las políticas RLS de las tablas eventos, inscripciones, ponencias,
+   anuncios, historial, areas_tematicas, config, ponentes_invitados y
+   notificaciones. Los dashboards existentes consultan/escriben esas tablas;
+   sus políticas dependen de las columnas y reglas actuales del proyecto y no
+   deben abrirse públicamente por comodidad.
+
+IMPORTANTE SOBRE CUENTAS ANTIGUAS
+Las contraseñas guardadas en public.usuarios no se migran a Auth ni se reutilizan.
+Cada usuario antiguo debe crear una cuenta nueva con Supabase Auth y confirmar
+su correo (si está habilitada la confirmación). Después se pueden importar sus
+campos de perfil usando la consulta SQL incluida, emparejando por email.
+
+IMPORTANTE SOBRE SEGURIDAD
+La clave incluida en js/db.js es la clave publicable (sb_publishable), diseñada
+para frontend. Nunca pongas una secret key ni service_role en JavaScript.
+La protección de dashboards en el frontend mejora la navegación, pero las
+operaciones de datos deben quedar protegidas también por políticas RLS en cada
+tabla. No se debe confiar en localStorage ni en un rol enviado desde el navegador.
+
+PRUEBAS
+- node --check js/db.js
+- node --check js/auth.js
+Estas comprobaciones de sintaxis se realizaron correctamente. La conexión real,
+las políticas de las demás tablas y el flujo de correo deben probarse en el
+proyecto Supabase del propietario.

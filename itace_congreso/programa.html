@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Programa — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/img/logo.png" alt="Logo Educa+" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="logo-texto" style="display:none;">Congreso <span>Educa+</span></span>
+  </div>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="programa.html">Programa</a>
+    <a href="asesorias.html">Ayuda / Asesorías</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="login.html" class="btn-login" id="btnSesion">Iniciar Sesión</a>
+  </nav>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2>Programa de Actividades</h2>
+    
+    <!-- Filtro por modalidad -->
+    <div style="margin-bottom: 2rem; display:flex; gap:1rem; justify-content:center;">
+      <select id="filtroModalidad" style="padding:.7rem; border:2px solid var(--dorado); border-radius:6px;">
+        <option value="">Todas las modalidades</option>
+        <option>Conferencia Magistral</option>
+        <option>Ponencia</option>
+        <option>Taller</option>
+        <option>Panel de Expertos</option>
+        <option>Mesa de Diálogo</option>
+        <option>Simposio</option>
+        <option>Conversatorio</option>
+        <option>Presentación de Proyectos</option>
+        <option>Foro Académico</option>
+        <option>Conferencia de Inauguración</option>
+        <option>Conferencia de Clausura</option>
+      </select>
+    </div>
+
+    <!-- Tabla de actividades -->
+    <table class="tabla-publica">
+      <thead>
+        <tr>
+          <th>Actividad</th><th>Modalidad</th><th>Ponente</th>
+          <th>Fecha</th><th>Hora</th><th>Lugar</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpoPrograma"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer><p>© Congreso Educa+ — Todos los derechos reservados</p></footer>
+
+<script src="js/db.js"></script>
+<script src="js/public.js"></script>
+<script>
+  function renderPrograma() {
+    const modalidad = document.getElementById('filtroModalidad').value;
+    let eventos = getEventos();
+    if (modalidad) eventos = eventos.filter(e => e.modalidad === modalidad);
+
+    const usuario = getUsuarioActual();
+    const esLogueado = usuario !== null;
+
+    document.getElementById('cuerpoPrograma').innerHTML = eventos.map(e => `
+      <tr>
+        <td><strong>${e.titulo}</strong></td>
+        <td><span class="badge">${e.modalidad}</span></td>
+        <td>${e.ponente || '-'}</td>
+        <td>${esLogueado ? e.fecha : '🔒 Inicia sesión'}</td>
+        <td>${esLogueado ? e.hora : '🔒'}</td>
+        <td>${esLogueado ? e.lugar : '🔒'}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No hay eventos registrados aún.</td></tr>';
+  }
+  
+  document.getElementById('filtroModalidad').addEventListener('change', renderPrograma);
+  window.addEventListener('DOMContentLoaded', renderPrograma);
+</script>
+</body>
+</html>

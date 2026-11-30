@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/img/logo.png" alt="Logo Educa+" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="logo-texto" style="display:none;">Congreso <span>Educa+</span></span>
+  </div>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="programa.html">Programa</a>
+    <a href="asesorias.html">Ayuda / Asesorías</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="login.html" class="btn-login" id="btnSesion">Iniciar Sesión</a>
+    <a href="registro.html" class="btn-registro">Registrarme</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Congreso Educa+</h1>
+  <p>Un espacio académico de primer nivel donde docentes, investigadores y estudiantes comparten experiencias, innovaciones y proyectos que transforman la educación.</p>
+  <a href="registro.html" class="btn-primary">Regístrate como participante</a>
+</section>
+
+<section class="section section-bg">
+  <div class="container">
+    <h2>Modalidades del Congreso</h2>
+    <p style="text-align:center; margin-bottom: 3rem; color:#555;">Haz clic en cualquiera para ver el programa específico de esa modalidad.</p>
+    
+    <div class="editorial-grid">
+      <a href="programa.html?m=Conferencia%20Magistral" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=400&auto=format&fit=crop" alt="Conferencia">
+        <h3>Conferencia Magistral</h3>
+        <p>Ponencias principales a cargo de expertos nacionales e internacionales.</p>
+      </a>
+      <a href="programa.html?m=Ponencia" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&auto=format&fit=crop" alt="Ponencia">
+        <h3>Ponencia</h3>
+        <p>Presentación de investigaciones y resultados académicos por docentes.</p>
+      </a>
+      <a href="programa.html?m=Taller" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?w=400&auto=format&fit=crop" alt="Taller">
+        <h3>Taller</h3>
+        <p>Actividades prácticas para aplicar nuevas metodologías en el aula.</p>
+      </a>
+      <a href="programa.html?m=Panel%20de%20Expertos" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&auto=format&fit=crop" alt="Panel">
+        <h3>Panel de Expertos</h3>
+        <p>Discusión y debate entre especialistas sobre tendencias educativas.</p>
+      </a>
+      <a href="programa.html?m=Mesa%20de%20Di%C3%A1logo" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=400&auto=format&fit=crop" alt="Mesa">
+        <h3>Mesa de Diálogo</h3>
+        <p>Espacio de intercambio de ideas y experiencias entre participantes.</p>
+      </a>
+      <a href="programa.html?m=Simposio" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&auto=format&fit=crop" alt="Simposio">
+        <h3>Simposio</h3>
+        <p>Reunión de expertos que discuten un tema desde diferentes perspectivas.</p>
+      </a>
+      <a href="programa.html?m=Conversatorio" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&auto=format&fit=crop" alt="Conversatorio">
+        <h3>Conversatorio</h3>
+        <p>Charla informal guiada para interactuar directamente con ponentes.</p>
+      </a>
+      <a href="programa.html?m=Presentaci%C3%B3n%20de%20Proyectos" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=400&auto=format&fit=crop" alt="Proyectos">
+        <h3>Presentación de Proyectos</h3>
+        <p>Exhibición de trabajos e investigaciones innovadoras.</p>
+      </a>
+      <a href="programa.html?m=Foro%20Acad%C3%A9mico" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&auto=format&fit=crop" alt="Foro">
+        <h3>Foro Académico</h3>
+        <p>Espacio de discusión abierta para debatir temas pedagógicos.</p>
+      </a>
+      <a href="programa.html?m=Conferencia%20de%20Inauguraci%C3%B3n" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=400&auto=format&fit=crop" alt="Inauguración">
+        <h3>Conferencia de Inauguración</h3>
+        <p>Acto protocolario que da inicio oficial a las actividades.</p>
+      </a>
+      <a href="programa.html?m=Conferencia%20de%20Clausura" class="editorial-item">
+        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=400&auto=format&fit=crop" alt="Clausura">
+        <h3>Conferencia de Clausura</h3>
+        <p>Ponencia de cierre y conclusiones finales del evento.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Sobre el Congreso</h2>
+    <div class="info-con-imagen">
+      <div class="texto">
+        <h3>Un encuentro para la excelencia educativa</h3>
+        <p>El <strong>Congreso Educa+</strong> es el evento anual más importante de nuestra institución. Reúne a profesionales para compartir investigaciones, talleres y experiencias de innovación.</p>
+        <p>Dirigido a docentes, investigadores y estudiantes interesados en nuevas tendencias educativas.</p>
+      </div>
+      <div class="imagen">
+        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=800&auto=format&fit=crop" alt="Congreso">
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 4rem; padding: 3rem; background: var(--champagne); border-radius: 12px; border-left: 6px solid var(--dorado);">
+      <h3 style="color: var(--guinda); font-size: 1.8rem; margin-bottom: 1rem;">¿Organizas un congreso?</h3>
+      <p style="color: #555; font-size: 1.1rem; max-width: 700px; margin: 0 auto 1.5rem;">Te ayudamos a que tu propio evento sea un éxito total. Descubre nuestras asesorías y ejemplos de congresos exitosos.</p>
+      <a href="asesorias.html" class="btn-primary" style="background: var(--guinda); color: var(--blanco);">Descubrir Asesorías</a>
+    </div>
+  </div>
+</section>
+
+<footer><p>© Congreso Educa+ — Todos los derechos reservados</p></footer>
+<script src="js/db.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>

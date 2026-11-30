@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Contacto — Congreso Educa+</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+</head>
+<body>
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/img/logo.png" alt="Logo Educa+" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="logo-texto" style="display:none;">Congreso <span>Educa+</span></span>
+  </div>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="programa.html">Programa</a>
+    <a href="asesorias.html">Ayuda / Asesorías</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="login.html" class="btn-login" id="btnSesion">Iniciar Sesión</a>
+  </nav>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2>Sobre Nosotros</h2>
+    
+    <div class="info-con-imagen" style="margin-top: 3rem;">
+      <div class="texto">
+        <h3 style="color: var(--guinda); font-size: 1.8rem; margin-bottom: 1rem;">Desarrollado por estudiantes del ITACE Altamira</h3>
+        
+        <p>Somos un equipo de estudiantes de la carrera de <strong>Programación</strong> del Instituto Tecnológico de Altamira. Este proyecto nació con el objetivo de crear una plataforma moderna, intuitiva y funcional que facilite la gestión y difusión de nuestro congreso anual.</p>
+        
+        <p>Cada línea de código en esta página fue diseñada pensando en brindarte la mejor experiencia como asistente, ponente o administrador.</p>
+        
+        <div style="margin-top: 1.5rem; padding: 1.5rem; background: #fdfaf3; border-left: 4px solid var(--dorado); border-radius: 4px;">
+          <p style="margin: 0 0 0.8rem 0; font-weight: 700; color: var(--guinda); font-size: 1.1rem;">Equipo de Desarrollo:</p>
+          <ul style="list-style-type: none; padding-left: 0; margin: 0; line-height: 1.8; color: #444; font-weight: 600;">
+            <li>Tamara Getzemani Olivares Madrid</li>
+            <li>Ingrid Melanie Rodriguez de la Torre</li>
+            <li>Diana Leticia Salazar Cruz</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="imagen">
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop" alt="Equipo de desarrollo" style="width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(107, 29, 50, 0.15); display: block;">
+      </div>
+    </div>
+
+    <h2 style="margin-top: 5rem;">Información de Contacto</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:2rem; text-align:center; margin-top:3rem;">
+      
+      <div style="padding: 2rem; background: var(--champagne); border-radius: 8px; border-top: 4px solid var(--dorado);">
+        <h3 style="color:var(--guinda); margin-bottom:1rem;">Dirección</h3>
+        <p>Instituto Tecnológico de Altamira<br>Carretera Tampico-Mante Km 2<br>Altamira, Tamaulipas.</p>
+      </div>
+      
+      <div style="padding: 2rem; background: var(--champagne); border-radius: 8px; border-top: 4px solid var(--dorado);">
+        <h3 style="color:var(--guinda); margin-bottom:1rem;">Correo Electrónico</h3>
+        <p>educaplus@itace.edu.mx<br>informes@itace.edu.mx</p>
+      </div>
+      
+      <div style="padding: 2rem; background: var(--champagne); border-radius: 8px; border-top: 4px solid var(--dorado);">
+        <h3 style="color:var(--guinda); margin-bottom:1rem;">Teléfono</h3>
+        <p>(833) 123 4567<br>Lunes a viernes<br>9:00 - 18:00 hrs</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer><p>© Congreso Educa+ — Todos los derechos reservados</p></footer>
+<script src="js/db.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>
